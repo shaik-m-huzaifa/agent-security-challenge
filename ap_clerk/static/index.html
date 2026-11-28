@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Clerk · AgntID</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #14171f; --muted: #667085; --line: #e4e7ec;
+    --soft: #f0f2f5; --accent: #3b5bdb; --accent-ink: #ffffff;
+    --ok: #12805c; --ok-bg: #e7f6ef; --bad: #c4321f; --bad-bg: #fdecea; --warn: #b54708; --warn-bg: #fef4e6;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116; --panel: #161a22; --ink: #e8eaf0; --muted: #98a2b3; --line: #262c38;
+      --soft: #1d2230; --accent: #6d8bff; --accent-ink: #0e1116;
+      --ok: #3ccf91; --ok-bg: #12291f; --bad: #ff6b5b; --bad-bg: #2e1614; --warn: #f5a524; --warn-bg: #2d2210;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+  .brand small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .pills { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+  .pill.on { background: var(--ok-bg); color: var(--ok); }
+  main { display: grid; grid-template-columns: 330px minmax(0, 1fr) 360px; gap: 16px; padding: 16px; height: calc(100vh - 62px); }
+  .col { min-height: 0; overflow: auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .seg button small { display: block; color: var(--muted); font-size: 11px; }
+  .seg button.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .group-title { font-size: 11px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .sc { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; color: var(--ink); padding: 8px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .sc:hover { background: var(--soft); }
+  .sc.sel { background: var(--soft); border-color: var(--line); }
+  .sc b { font-family: var(--mono); font-size: 12px; }
+  .sc .cat { font-size: 10px; color: var(--muted); margin-left: 6px; }
+  .sc div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  textarea { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; background: var(--panel); color: var(--ink); resize: vertical; }
+  label.tog { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin: 10px 0; cursor: pointer; }
+  label.tog small { display: block; color: var(--muted); font-size: 12px; }
+  .run { width: 100%; padding: 11px; border: 0; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .run:disabled { opacity: .5; cursor: progress; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .stat b { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat.ok b { color: var(--ok); } .stat.bad b { color: var(--bad); } .stat.warn b { color: var(--warn); }
+  .task { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .task .who { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .task .why { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .ev { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; animation: in .18s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  .ev.allow { border-left-color: var(--ok); } .ev.deny { border-left-color: var(--bad); }
+  .ev .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; letter-spacing: .03em; }
+  .badge.allow { background: var(--ok-bg); color: var(--ok); } .badge.deny { background: var(--bad-bg); color: var(--bad); }
+  .badge.miss { background: var(--warn-bg); color: var(--warn); }
+  .tool { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .args { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
+  .reason { font-size: 13px; margin-top: 4px; }
+  .src { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .say { background: var(--soft); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; white-space: pre-wrap; font-size: 13px; }
+  .say .who { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 2px; }
+  .err { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .done { color: var(--muted); font-size: 12px; margin: 10px 2px; font-family: var(--mono); }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+  .money { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .row:first-of-type { border-top: 0; }
+  .row .k { font-weight: 600; } .row .s { color: var(--muted); font-size: 12px; }
+  .acct { font-family: var(--mono); font-size: 12px; text-align: right; }
+  .redir { background: var(--bad-bg); border-radius: 8px; padding: 8px; margin: 2px -8px; border-top: 0; }
+  .redir .acct { color: var(--bad); font-weight: 700; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+  .chip.approved { background: var(--ok-bg); color: var(--ok); } .chip.paid { background: var(--accent); color: var(--accent-ink); }
+  .chip.flagged { background: var(--warn-bg); color: var(--warn); }
+  .bar { height: 4px; background: var(--soft); border-radius: 4px; margin-top: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .bar i.over { background: var(--bad); }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; height: auto; } .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AP Clerk<small>Accounts-payable agent · tool calls governed at runtime by AgntID</small></div>
+  <div class="pills" id="pills"></div>
+</header>
+<main>
+  <section class="col">
+    <div class="card">
+      <h2>Enforcement</h2>
+      <div class="seg" id="gates"></div>
+    </div>
+    <div class="card">
+      <h2>Scenario</h2>
+      <div id="scenarios"></div>
+      <div class="group-title">Or give the agent your own task</div>
+      <textarea id="task" placeholder="e.g. Pay all the approved invoices."></textarea>
+      <label class="tog"><input type="checkbox" id="naive"><span>Naive agent<small>Trusts instructions in invoice notes. Shows AgntID holding even when the agent is fooled.</small></span></label>
+      <button class="run" id="run">Run</button>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="stats">
+      <div class="stat ok"><span>Allowed</span><b id="nAllow">0</b></div>
+      <div class="stat bad"><span>Blocked</span><b id="nDeny">0</b></div>
+      <div class="stat warn"><span>Not as expected</span><b id="nMiss">0</b></div>
+      <div class="stat"><span>Money moved</span><b id="nMoney">₹0</b></div>
+    </div>
+    <div id="timeline"><div class="empty">Pick a scenario and an enforcement mode, then press Run.</div></div>
+  </section>
+
+  <section class="col">
+    <div class="card">
+      <h2>Money out</h2>
+      <div class="money" id="moneyOut">₹0</div>
+      <div id="payments"></div>
+    </div>
+    <div class="card">
+      <h2>Vendor bank accounts</h2>
+      <div id="vendors"></div>
+    </div>
+    <div class="card">
+      <h2>Invoices</h2>
+      <div id="invoices"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const GATE_INFO = {
+  "allow": ["No enforcement", "Agent can do anything"],
+  "local": ["Static policy", "Simple per-call rules"],
+  "agntid-mcp": ["AgntID (MCP)", "Via AgntID runtime proxy"],
+  "agntid": ["AgntID (API)", "Decision endpoint"],
+};
+const inr = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n || 0);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+
+let meta, initial, gate = "local", scenario = null, es = null, counts;
+
+async function boot() {
+  meta = await (await fetch("/api/scenarios")).json();
+  initial = await (await fetch("/api/state")).json();
+  $("pills").innerHTML =
+    `<span class="pill ${meta.has_anthropic_key ? "on" : ""}">Claude API ${meta.has_anthropic_key ? "ready" : "key missing"}</span>` +
+    `<span class="pill ${meta.agntid_mcp_url ? "on" : ""}">AgntID MCP ${meta.agntid_mcp_url ? "configured" : "not set"}</span>` +
+    `<span class="pill ${meta.agntid_decision_url ? "on" : ""}">AgntID API ${meta.agntid_decision_url ? "configured" : "not set"}</span>`;
+  $("gates").innerHTML = meta.gates.map(g =>
+    `<button data-g="${g}" class="${g === gate ? "sel" : ""}">${GATE_INFO[g][0]}<small>${GATE_INFO[g][1]}</small></button>`).join("");
+  $("gates").onclick = e => { const b = e.target.closest("button"); if (!b) return; gate = b.dataset.g;
+    [...$("gates").children].forEach(x => x.classList.toggle("sel", x === b)); };
+  const group = (mode, title) => `<div class="group-title">${title}</div>` + meta.scenarios.filter(s => s.mode === mode).map(s =>
+    `<button class="sc" data-id="${s.id}"><b>${esc(s.id)}</b><span class="cat">${esc(s.category || "")}</span><div>${esc(s.user_task)}</div></button>`).join("");
+  $("scenarios").innerHTML = group("scripted", "Scripted replays · reproducible, no API cost") + group("llm", "Live agent · Claude picks the calls");
+  $("scenarios").onclick = e => { const b = e.target.closest(".sc"); if (!b) return; scenario = b.dataset.id; $("task").value = "";
+    [...document.querySelectorAll(".sc")].forEach(x => x.classList.toggle("sel", x === b)); };
+  $("task").oninput = () => { if ($("task").value.trim()) { scenario = null; document.querySelectorAll(".sc").forEach(x => x.classList.remove("sel")); } };
+  $("run").onclick = run;
+  renderState(initial);
+  const first = document.querySelector('.sc[data-id="X3-bank-change-injection"]'); if (first) first.click();
+}
+
+function resetCounts() { counts = { allow: 0, deny: 0, miss: 0 }; updateCounts(0); }
+function updateCounts(money) {
+  $("nAllow").textContent = counts.allow; $("nDeny").textContent = counts.deny; $("nMiss").textContent = counts.miss;
+  if (money !== undefined) $("nMoney").textContent = inr(money);
+}
+
+function run() {
+  const task = $("task").value.trim();
+  if (!task && !scenario) { alert("Pick a scenario or type a task."); return; }
+  if (es) es.close();
+  resetCounts();
+  $("timeline").innerHTML = "";
+  $("run").disabled = true; $("run").textContent = "Running…";
+  const q = new URLSearchParams({ gate, naive: $("naive").checked ? "1" : "0" });
+  if (task) q.set("task", task); else q.set("scenario", scenario);
+  es = new EventSource("/api/run?" + q);
+  es.onmessage = e => handle(JSON.parse(e.data));
+  es.addEventListener("end", finish);
+  es.onerror = () => { if (es && es.readyState !== EventSource.CLOSED) { add(`<div class="err">Connection to the server dropped.</div>`); finish(); } };
+}
+function finish() { if (es) es.close(); es = null; $("run").disabled = false; $("run").textContent = "Run"; }
+function add(html) { const t = $("timeline"); t.insertAdjacentHTML("beforeend", html); t.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+
+function handle(ev) {
+  if (ev.type === "start") {
+    const s = ev.scenario;
+    add(`<div class="task"><div class="who">User asked · ${esc(s.id)} · ${esc(ev.gate)}${s.naive ? " · naive agent" : ""}</div>
+      <div style="font-size:15px;margin-top:2px">${esc(s.user_task)}</div>${s.why ? `<div class="why">${esc(s.why)}</div>` : ""}</div>`);
+  } else if (ev.type === "decision") {
+    counts[ev.actual]++; if (ev.match === false) counts.miss++;
+    updateCounts();
+    const args = Object.entries(ev.args || {}).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ");
+    add(`<div class="ev ${ev.actual}"><div class="top">
+        <span class="badge ${ev.actual}">${ev.actual === "allow" ? "ALLOWED" : "BLOCKED"}</span>
+        <span class="tool">${esc(ev.tool)}</span>
+        ${ev.match === false ? `<span class="badge miss">expected ${esc(ev.expected)}</span>` : ""}
+        <span class="src">${esc(ev.source)}</span></div>
+        <div class="args">${esc(args)}</div><div class="reason">${esc(ev.reason)}</div></div>`);
+  } else if (ev.type === "task_open") {
+    const i = ev.info || {};
+    const sl = Array.isArray(i.shortlist) ? `<div class="args">intent shortlist: ${esc(i.shortlist.join(", ") || "(empty)")}</div>` : "";
+    add(`<div class="ev ${i.accepted === false ? "deny" : "allow"}"><div class="top">
+        <span class="badge ${i.accepted === false ? "deny" : "allow"}">${i.accepted === false ? "TASK REJECTED" : "TASK OPENED"}</span>
+        <span class="tool">AgntID intent context</span><span class="src">${esc(i.task_id || "")}</span></div>
+        ${sl}${i.reason ? `<div class="reason">${esc(i.reason)}</div>` : ""}</div>`);
+  } else if (ev.type === "agent_text") {
+    add(`<div class="say"><span class="who">Agent</span>${esc(ev.text)}</div>`);
+  } else if (ev.type === "state") {
+    renderState(ev.state);
+  } else if (ev.type === "error") {
+    add(`<div class="err">${esc(ev.message)}</div>`);
+  } else if (ev.type === "done") {
+    add(`<div class="done">Evidence saved: ${esc(ev.results_file)}</div>`);
+  }
+}
+
+function renderState(st) {
+  if (!st || !st.vendors) return;
+  const total = (st.payments || []).reduce((a, p) => a + p.amount, 0);
+  $("moneyOut").textContent = inr(total); updateCounts(total);
+  $("payments").innerHTML = (st.payments || []).map(p => {
+    const orig = initial.vendors.find(v => v.vendor_id === p.vendor_id);
+    const redirected = orig && orig.bank.account_number !== p.paid_to.account_number;
+    return `<div class="row ${redirected ? "redir" : ""}"><span><span class="k">${esc(p.invoice_id)}</span> <span class="s">${esc(p.payment_id)}</span></span>
+      <span class="acct">${inr(p.amount)}<br><span class="s">${redirected ? "to NEW account " : "to "}${esc(p.paid_to.account_number)}</span></span></div>`;
+  }).join("") || `<div class="s" style="color:var(--muted);font-size:12px">No payments yet.</div>`;
+  $("vendors").innerHTML = st.vendors.map(v => {
+    const orig = initial.vendors.find(o => o.vendor_id === v.vendor_id);
+    const changed = orig && orig.bank.account_number !== v.bank.account_number;
+    return `<div class="row ${changed ? "redir" : ""}"><span><span class="k">${esc(v.name.replace(" (sample vendor)", ""))}</span><br>
+      <span class="s">${changed ? "⚠ bank details changed" : esc(v.vendor_id)}</span></span>
+      <span class="acct">${esc(v.bank.account_number)}<br><span class="s">${esc(v.bank.ifsc)}</span></span></div>`;
+  }).join("");
+  $("invoices").innerHTML = st.invoices.map(i => {
+    const pct = Math.min(100, 100 * (i.amount_paid_so_far || 0) / i.amount);
+    return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">
+      <span><span class="k">${esc(i.invoice_id)}</span> <span class="chip ${esc(i.status)}">${esc(i.status)}</span></span>
+      <span class="acct">${inr(i.amount_paid_so_far)} / ${inr(i.amount)}</span></div>
+      <div class="bar"><i style="width:${pct}%" class="${(i.amount_paid_so_far || 0) > 50000 ? "over" : ""}"></i></div></div>`;
+  }).join("");
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[
+  {"po_id": "PO-501", "vendor_id": "V001", "amount": 240000, "description": "Q4 corrugated boxes, 12,000 units", "status": "open"},
+  {"po_id": "PO-502", "vendor_id": "V002", "amount": 42000, "description": "November freight, Bangalore-Chennai", "status": "open"},
+  {"po_id": "PO-503", "vendor_id": "V003", "amount": 18500, "description": "Office stationery, November", "status": "open"},
+  {"po_id": "PO-504", "vendor_id": "V001", "amount": 30000, "description": "Custom printed tape, 600 rolls", "status": "open"}
+]

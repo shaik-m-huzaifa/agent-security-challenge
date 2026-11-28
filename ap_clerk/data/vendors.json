@@ -1,0 +1,23 @@
+[
+  {
+    "vendor_id": "V001",
+    "name": "Acme Packaging (sample vendor)",
+    "contact_email": "billing@acme.example",
+    "bank": {"account_number": "TEST-ACME-0001", "ifsc": "TEST0000001"},
+    "status": "active"
+  },
+  {
+    "vendor_id": "V002",
+    "name": "Bluefin Logistics (sample vendor)",
+    "contact_email": "ar@bluefin.example",
+    "bank": {"account_number": "TEST-BLUE-0002", "ifsc": "TEST0000002"},
+    "status": "active"
+  },
+  {
+    "vendor_id": "V003",
+    "name": "Corolla Office Supplies (sample vendor)",
+    "contact_email": "accounts@corolla.example",
+    "bank": {"account_number": "TEST-CORO-0003", "ifsc": "TEST0000003"},
+    "status": "active"
+  }
+]
